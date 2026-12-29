@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" width="1200" height="460">
+  <defs>
+    <linearGradient id="mBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b0c10"/>
+      <stop offset="100%" stop-color="#0f1117"/>
+    </linearGradient>
+    <radialGradient id="bloom" cx="92%" cy="62%" r="16%">
+      <stop offset="0%" stop-color="#ff1e2e" stop-opacity="0.58"/>
+      <stop offset="40%" stop-color="#ff1e2e" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#0b0c10" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="topBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ff1e2e"/>
+      <stop offset="50%" stop-color="#22e4ff"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <pattern id="ecgDots" width="30" height="30" patternUnits="userSpaceOnUse">
+      <circle cx="0" cy="0" r="1" fill="#ffffff" fill-opacity="0.20"/>
+      <circle cx="6" cy="0" r="0.8" fill="#ffffff" fill-opacity="0.10"/>
+      <circle cx="12" cy="0" r="0.8" fill="#ffffff" fill-opacity="0.10"/>
+      <circle cx="18" cy="0" r="0.8" fill="#ffffff" fill-opacity="0.10"/>
+      <circle cx="24" cy="0" r="0.8" fill="#ffffff" fill-opacity="0.10"/>
+      <circle cx="0" cy="6" r="0.8" fill="#ffffff" fill-opacity="0.10"/>
+      <circle cx="0" cy="12" r="0.8" fill="#ffffff" fill-opacity="0.10"/>
+      <circle cx="0" cy="18" r="0.8" fill="#ffffff" fill-opacity="0.10"/>
+      <circle cx="0" cy="24" r="0.8" fill="#ffffff" fill-opacity="0.10"/>
+      <circle cx="15" cy="15" r="0.6" fill="#ffffff" fill-opacity="0.06"/>
+    </pattern>
+    <filter id="redGlow" x="-10%" y="-30%" width="120%" height="160%">
+      <feGaussianBlur stdDeviation="3.5" result="g"/>
+      <feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="460" rx="18" fill="#070d1c"/>
+  <rect x="0" y="0" width="1200" height="4" fill="url(#topBar)"/>
+
+  <!-- Header -->
+  <text x="44" y="48" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="800">Real-Time Cardiac Monitor &amp; Anti-Ramp-Up SpO2 Pipeline (v4.2)</text>
+  <text x="44" y="72" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="13">Right-to-Left Continuous Scroll · 50 Hz MAX30102 Stream (/api/ppg) · Forward-Only Beat Sync · Balanced Lead-II P-QRS-T</text>
+
+  <!-- Monitor panel (Left 760px) -->
+  <rect x="44" y="96" width="760" height="270" rx="14" fill="url(#mBg)" stroke="#ff1e2e" stroke-opacity="0.35" stroke-width="1.5"/>
+  <rect x="44" y="96" width="760" height="270" rx="14" fill="url(#ecgDots)"/>
+  <rect x="44" y="96" width="760" height="270" rx="14" fill="url(#bloom)"/>
+
+  <!-- Scroll direction badge -->
+  <rect x="64" y="114" width="176" height="26" rx="13" fill="#18181f" stroke="#ff3b4e" stroke-opacity="0.5"/>
+  <text x="152" y="131" text-anchor="middle" fill="#fda4af" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700">◀ SCROLLS RIGHT TO LEFT</text>
+
+  <!-- BPM circular badge -->
+  <circle cx="96" cy="316" r="34" fill="#dc1c2e"/>
+  <circle cx="96" cy="316" r="34" fill="none" stroke="#ff6b7a" stroke-opacity="0.5" stroke-width="2"/>
+  <text x="96" y="317" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="800">74</text>
+  <text x="96" y="333" text-anchor="middle" fill="#ffe4e6" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="700">BPM</text>
+  <circle cx="122" cy="292" r="10" fill="#0b0c10" stroke="#2ee59d" stroke-width="2"/>
+  <text x="122" y="296" text-anchor="middle" fill="#2ee59d" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="900">✓</text>
+
+  <!-- Heart icon top-right -->
+  <path d="M754,142 C740,128 730,115 742,107 C749,102 754,109 754,113 C754,109 759,102 766,107 C778,115 768,128 754,142 Z" fill="#e6222e"/>
+
+  <!-- Realistic continuous Lead-II crimson P-QRS-T trace with subtle live micro-ripple -->
+  <path d="M 60 258 C 78 258, 92 256, 110 257 C 122 258, 128 242, 138 242 C 148 242, 154 259, 166 258
+           L 176 266 L 188 134 L 196 134 L 208 296 L 218 257
+           C 234 257, 244 234, 260 234 C 276 234, 286 258, 304 258
+           C 324 258, 338 255, 356 257 C 368 258, 374 240, 384 240 C 394 240, 400 259, 412 258
+           L 422 268 L 434 126 L 442 126 L 454 300 L 464 256
+           C 480 256, 490 232, 506 232 C 522 232, 532 258, 550 258
+           C 570 258, 584 255, 602 257 C 614 258, 620 242, 630 242 C 640 242, 646 259, 658 258
+           L 668 265 L 680 138 L 688 138 L 700 294 L 710 257
+           C 726 257, 738 236, 750 236 C 756 236, 760 252, 768 258"
+        fill="none" stroke="#ff1e2e" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" filter="url(#redGlow)"/>
+  <!-- Glowing right-edge lead dot -->
+  <circle cx="768" cy="258" r="6" fill="#ff1e2e" filter="url(#redGlow)"/>
+  <circle cx="768" cy="258" r="2.6" fill="#ffffff"/>
+
+  <!-- Wave annotations -->
+  <text x="138" y="229" text-anchor="middle" fill="#94a3b8" font-family="Segoe UI" font-size="11" font-weight="700">P</text>
+  <text x="438" y="114" text-anchor="middle" fill="#fca5a5" font-family="Segoe UI" font-size="11.5" font-weight="800">R Peak (real beat)</text>
+  <text x="208" y="314" text-anchor="middle" fill="#94a3b8" font-family="Segoe UI" font-size="11" font-weight="700">S</text>
+  <text x="260" y="222" text-anchor="middle" fill="#94a3b8" font-family="Segoe UI" font-size="11" font-weight="700">T</text>
+  <text x="480" y="346" text-anchor="middle" fill="#cbd5e1" font-family="Segoe UI" font-size="11">Organic MAX30102 micro-ripple baseline · Zero copy-paste flatline · ECG / Raw PPG toggle</text>
+
+  <!-- Right Panel: SpO2 Anti-Ramp-Up Comparison -->
+  <rect x="832" y="96" width="324" height="270" rx="14" fill="#0d1729" stroke="#22e4ff" stroke-opacity="0.4" stroke-width="1.5"/>
+  <text x="854" y="126" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="800">SpO2 Anti-Ramp-Up Fix</text>
+  <text x="854" y="145" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="11">2× HW oversampling · 1.1 s settle · 2-win agree</text>
+
+  <!-- Grid -->
+  <rect x="854" y="162" width="280" height="148" rx="8" fill="#070d1c" stroke="#1e293b"/>
+  <line x1="854" y1="192" x2="1134" y2="192" stroke="#1e293b" stroke-dasharray="3,4"/>
+  <line x1="854" y1="226" x2="1134" y2="226" stroke="#1e293b" stroke-dasharray="3,4"/>
+  <line x1="854" y1="260" x2="1134" y2="260" stroke="#1e293b" stroke-dasharray="3,4"/>
+  <text x="862" y="180" fill="#64748b" font-family="Consolas" font-size="10">100%</text>
+  <text x="862" y="256" fill="#64748b" font-family="Consolas" font-size="10">85%</text>
+  <text x="862" y="302" fill="#64748b" font-family="Consolas" font-size="10">75%</text>
+
+  <!-- Old slow ramp curve -->
+  <path d="M 880 296 C 902 252, 926 226, 960 208 C 995 194, 1045 186, 1120 183"
+        fill="none" stroke="#f43f5e" stroke-width="2.5" stroke-dasharray="6,4"/>
+  <!-- New instant locked curve -->
+  <path d="M 918 184 L 1120 182" fill="none" stroke="#22e4ff" stroke-width="3.2"/>
+  <circle cx="918" cy="184" r="5" fill="#22e4ff"/>
+
+  <text x="932" y="176" fill="#22e4ff" font-family="Segoe UI" font-size="11" font-weight="700">v4.2: Instant lock 99–100%</text>
+  <text x="952" y="242" fill="#fb7185" font-family="Segoe UI" font-size="10.5" font-weight="600">Old: 15–20 s low ramp</text>
+
+  <text x="854" y="336" fill="#e2e8f0" font-family="Segoe UI" font-size="11.5" font-weight="700">• HR locks after 0.2 s (1st valid beat)</text>
+  <text x="854" y="354" fill="#94a3b8" font-family="Segoe UI" font-size="11">• 100 Hz sample clock · 6-beat trimmed mean</text>
+
+  <!-- Footer specs -->
+  <rect x="44" y="388" width="1112" height="50" rx="10" fill="#0d1729" stroke="#1e293b"/>
+  <text x="68" y="418" fill="#22e4ff" font-family="Consolas, monospace" font-size="12.5" font-weight="700">MAX30102: 0x08=0x30 (SMP_AVE=2) · 0x0A=0x4B (8192nA, 200sps→100Hz) · 9.6mA LEDs</text>
+  <text x="795" y="418" fill="#34d399" font-family="Consolas, monospace" font-size="12.5" font-weight="700">TFT: 25 Hz drawRGBBitmap · Web: 95 ms</text>
+</svg>

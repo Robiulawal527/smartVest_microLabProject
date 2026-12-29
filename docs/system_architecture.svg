@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="900" viewBox="0 0 1800 900">
+  <defs>
+    <linearGradient id="topB" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0EA5E9"/>
+      <stop offset="50%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#A855F7"/>
+    </linearGradient>
+    <marker id="arrC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/>
+    </marker>
+    <marker id="arrP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#C084FC"/>
+    </marker>
+  </defs>
+
+  <rect width="1800" height="900" fill="#080F1D"/>
+  <rect x="0" y="0" width="1800" height="4" fill="url(#topB)"/>
+  <text x="56" y="54" font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif" font-size="30" font-weight="800" fill="#F8FAFC">Dual-Core FreeRTOS System Architecture</text>
+  <text x="56" y="80" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="14" fill="#94A3B8">Blocking GSM/HTTP work is isolated on Core 0 so Core 1 never drops a sensor sample or flickers the display</text>
+
+  <!-- Core 1 Container -->
+  <rect x="52" y="114" width="580" height="726" rx="18" fill="#0A1628" stroke="#0EA5E9" stroke-width="2.2"/>
+  <rect x="52" y="114" width="580" height="58" rx="18" fill="#0C2A45"/>
+  <rect x="52" y="150" width="580" height="22" fill="#0C2A45"/>
+  <text x="80" y="150" font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif" font-size="20" font-weight="800" fill="#38BDF8">CORE 1  ·  Real-Time Sensor &amp; UI Loop</text>
+  <text x="608" y="149" text-anchor="end" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="12" font-weight="700" fill="#7DD3FC">loop()</text>
+
+  
+        <g>
+          <rect x="78" y="192" width="528" height="70" rx="12" fill="#0F1C31" stroke="#A3E635" stroke-width="1.6"/>
+          <rect x="78" y="192" width="6" height="70" rx="3" fill="#A3E635"/>
+          <text x="98" y="221" font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif" font-size="15.5" font-weight="800" fill="#F8FAFC">MPU-6050 6-Axis IMU</text>
+          <text x="98" y="243" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#94A3B8">I2C 0x68 · ±8g · 100 Hz continuous poll</text>
+        </g>
+  
+        <g>
+          <rect x="78" y="276" width="528" height="70" rx="12" fill="#0F1C31" stroke="#F43F5E" stroke-width="1.6"/>
+          <rect x="78" y="276" width="6" height="70" rx="3" fill="#F43F5E"/>
+          <text x="98" y="305" font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif" font-size="15.5" font-weight="800" fill="#F8FAFC">Low-Jerk Fall Detector</text>
+          <text x="98" y="327" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#94A3B8">Paths A/B + >40° confirm · 3s alert · cancel lock</text>
+        </g>
+  
+        <g>
+          <rect x="78" y="360" width="528" height="70" rx="12" fill="#0F1C31" stroke="#22C55E" stroke-width="1.6"/>
+          <rect x="78" y="360" width="6" height="70" rx="3" fill="#22C55E"/>
+          <text x="98" y="389" font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif" font-size="15.5" font-weight="800" fill="#F8FAFC">MAX30102 SpO2 &amp; Heart Rate</text>
+          <text x="98" y="411" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#94A3B8">I2C 0x57 · Continuous FIFO drain · PPG wave</text>
+        </g>
+  
+        <g>
+          <rect x="78" y="444" width="528" height="70" rx="12" fill="#0F1C31" stroke="#FBBF24" stroke-width="1.6"/>
+          <rect x="78" y="444" width="6" height="70" rx="3" fill="#FBBF24"/>
+          <text x="98" y="473" font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif" font-size="15.5" font-weight="800" fill="#F8FAFC">DS18B20 1-Wire Temp (D21)</text>
+          <text x="98" y="495" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#94A3B8">Direct GPIO register timing · CRC-8 verified</text>
+        </g>
+  
+        <g>
+          <rect x="78" y="528" width="528" height="70" rx="12" fill="#0F1C31" stroke="#2DD4BF" stroke-width="1.6"/>
+          <rect x="78" y="528" width="6" height="70" rx="3" fill="#2DD4BF"/>
+          <text x="98" y="557" font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif" font-size="15.5" font-weight="800" fill="#F8FAFC">NEO-6M GPS (u-blox UBX)</text>
+          <text x="98" y="579" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#94A3B8">UART1 @ 9600 · Binary NAV + NMEA fallback</text>
+        </g>
+  
+        <g>
+          <rect x="78" y="612" width="528" height="70" rx="12" fill="#0F1C31" stroke="#38BDF8" stroke-width="1.6"/>
+          <rect x="78" y="612" width="6" height="70" rx="3" fill="#38BDF8"/>
+          <text x="98" y="641" font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif" font-size="15.5" font-weight="800" fill="#F8FAFC">ST7735 1.8" TFT (10 MHz HSPI)</text>
+          <text x="98" y="663" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#94A3B8">Dirty-diffed 6-page UI · zero-flicker redraw</text>
+        </g>
+  
+        <g>
+          <rect x="78" y="696" width="528" height="70" rx="12" fill="#0F1C31" stroke="#F472B6" stroke-width="1.6"/>
+          <rect x="78" y="696" width="6" height="70" rx="3" fill="#F472B6"/>
+          <text x="98" y="725" font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif" font-size="15.5" font-weight="800" fill="#F8FAFC">Button (D13) &amp; Buzzer (D4)</text>
+          <text x="98" y="747" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#94A3B8">Tap/2xTap/2s Hold · Direct LEDC PWM tones</text>
+        </g>
+  <rect x="78" y="782" width="528" height="40" rx="8" fill="#0B2239" stroke="#0EA5E9" stroke-width="1"/>
+  <text x="342" y="807" text-anchor="middle" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="12" font-weight="700" fill="#7DD3FC">Auto-Recovery: 9-clk I2C clear · 5B TFT keep-alive · UBX re-init</text>
+
+  <!-- Center Shared State Container -->
+  <rect x="706" y="182" width="388" height="584" rx="18" fill="#14130A" stroke="#F59E0B" stroke-width="2.2"/>
+  <rect x="706" y="182" width="388" height="56" rx="18" fill="#2B2108"/>
+  <rect x="706" y="216" width="388" height="22" fill="#2B2108"/>
+  <text x="900" y="217" text-anchor="middle" font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif" font-size="19" font-weight="800" fill="#FBBF24">Shared Sync Layer</text>
+
+  
+        <g>
+          <rect x="734" y="260" width="332" height="74" rx="12" fill="#0F1C31" stroke="#F59E0B" stroke-width="1.6"/>
+          <rect x="734" y="260" width="6" height="74" rx="3" fill="#F59E0B"/>
+          <text x="754" y="289" font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif" font-size="15.5" font-weight="800" fill="#F8FAFC">stateMux Spinlock</text>
+          <text x="754" y="311" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#94A3B8">portMUX_TYPE · atomic snapshots</text>
+        </g>
+  
+        <g>
+          <rect x="734" y="352" width="332" height="74" rx="12" fill="#0F1C31" stroke="#FB923C" stroke-width="1.6"/>
+          <rect x="734" y="352" width="6" height="74" rx="3" fill="#FB923C"/>
+          <text x="754" y="381" font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif" font-size="15.5" font-weight="800" fill="#F8FAFC">60-Sample History</text>
+          <text x="754" y="403" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#94A3B8">HR · SpO2 · Temp · |A| · Tilt</text>
+        </g>
+  
+        <g>
+          <rect x="734" y="444" width="332" height="74" rx="12" fill="#0F1C31" stroke="#FDE047" stroke-width="1.6"/>
+          <rect x="734" y="444" width="6" height="74" rx="3" fill="#FDE047"/>
+          <text x="754" y="473" font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif" font-size="15.5" font-weight="800" fill="#F8FAFC">Event Ring Buffer</text>
+          <text x="754" y="495" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#94A3B8">20 timestamped system/SOS logs</text>
+        </g>
+  
+        <g>
+          <rect x="734" y="536" width="332" height="92" rx="12" fill="#0F1C31" stroke="#F43F5E" stroke-width="1.6"/>
+          <rect x="734" y="536" width="6" height="92" rx="3" fill="#F43F5E"/>
+          <text x="754" y="565" font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif" font-size="15.5" font-weight="800" fill="#F8FAFC">Cross-Core Action Flags</text>
+          <text x="754" y="587" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#94A3B8">reqDialSos · reqCancelFall</text><text x="754" y="605" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#94A3B8">fallDialActive · reqHangup · reqSms</text>
+        </g>
+  <g>
+    <rect x="734" y="646" width="332" height="92" rx="12" fill="#0F1C31" stroke="#38BDF8" stroke-width="1.6"/>
+    <rect x="734" y="646" width="6" height="92" rx="3" fill="#38BDF8"/>
+    <text x="754" y="676" font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif" font-size="15.5" font-weight="800" fill="#F8FAFC">NVS Preferences</text>
+    <text x="754" y="698" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#94A3B8">Namespace "hvest" · cfgVer = 4</text>
+    <text x="754" y="718" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11" fill="#64748B">SOS · AP · fall &amp; audio params</text>
+  </g>
+
+  <!-- Core 0 Container -->
+  <rect x="1168" y="114" width="580" height="726" rx="18" fill="#130D24" stroke="#A855F7" stroke-width="2.2"/>
+  <rect x="1168" y="114" width="580" height="58" rx="18" fill="#2A1244"/>
+  <rect x="1168" y="150" width="580" height="22" fill="#2A1244"/>
+  <text x="1196" y="150" font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif" font-size="20" font-weight="800" fill="#C084FC">CORE 0  ·  Comms &amp; Web Dashboard</text>
+  <text x="1724" y="149" text-anchor="end" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="12" font-weight="700" fill="#D8B4FE">commsTask (10 KB)</text>
+
+  
+        <g>
+          <rect x="1194" y="192" width="528" height="86" rx="12" fill="#0F1C31" stroke="#818CF8" stroke-width="1.6"/>
+          <rect x="1194" y="192" width="6" height="86" rx="3" fill="#818CF8"/>
+          <text x="1214" y="221" font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif" font-size="15.5" font-weight="800" fill="#F8FAFC">Wi-Fi SoftAP (Power-Capped)</text>
+          <text x="1214" y="243" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#94A3B8">SSID: HealthVest-OS · IP: 192.168.4.1 · TX ≤ 18 dBm</text>
+        </g>
+  
+        <g>
+          <rect x="1194" y="296" width="528" height="86" rx="12" fill="#0F1C31" stroke="#3B82F6" stroke-width="1.6"/>
+          <rect x="1194" y="296" width="6" height="86" rx="3" fill="#3B82F6"/>
+          <text x="1214" y="325" font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif" font-size="15.5" font-weight="800" fill="#F8FAFC">Offline HTTP WebServer (:80)</text>
+          <text x="1214" y="347" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#94A3B8">Self-contained PROGMEM SPA (zero external CDNs)</text>
+        </g>
+  
+        <g>
+          <rect x="1194" y="398" width="528" height="108" rx="12" fill="#0F1C31" stroke="#60A5FA" stroke-width="1.6"/>
+          <rect x="1194" y="398" width="6" height="108" rx="3" fill="#60A5FA"/>
+          <text x="1214" y="427" font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif" font-size="15.5" font-weight="800" fill="#F8FAFC">REST JSON API (ArduinoJson 7)</text>
+          <text x="1214" y="449" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#94A3B8">GET  /api/status   · GET  /api/history</text><text x="1214" y="467" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#94A3B8">POST /api/config   · POST /api/action</text>
+        </g>
+  
+        <g>
+          <rect x="1194" y="524" width="528" height="118" rx="12" fill="#0F1C31" stroke="#C084FC" stroke-width="1.6"/>
+          <rect x="1194" y="524" width="6" height="118" rx="3" fill="#C084FC"/>
+          <text x="1214" y="553" font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif" font-size="15.5" font-weight="800" fill="#F8FAFC">SIM800L GSM / GPRS Engine</text>
+          <text x="1214" y="575" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#94A3B8">UART2 @ 9600 · Outgoing SOS · AT+CPIN? retries</text><text x="1214" y="593" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#94A3B8">Incoming RING/CLIP + D5 debounce · Audio Max (100/15)</text>
+        </g>
+  
+        <g>
+          <rect x="1194" y="660" width="528" height="86" rx="12" fill="#0F1C31" stroke="#E879F9" stroke-width="1.6"/>
+          <rect x="1194" y="660" width="6" height="86" rx="3" fill="#E879F9"/>
+          <text x="1214" y="689" font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif" font-size="15.5" font-weight="800" fill="#F8FAFC">GPRS PDP Data &amp; SMS</text>
+          <text x="1214" y="711" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#94A3B8">Auto APN attach · IP check · optional SOS SMS</text>
+        </g>
+  <rect x="1194" y="766" width="528" height="56" rx="8" fill="#1F1233" stroke="#A855F7" stroke-width="1"/>
+  <text x="1458" y="790" text-anchor="middle" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="12" font-weight="700" fill="#D8B4FE">Phone / Laptop connects to AP → http://192.168.4.1</text>
+  <text x="1458" y="810" text-anchor="middle" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11" fill="#94A3B8">Live charts · Thresholds · Calibration · Remote SOS/Cancel</text>
+
+  <!-- Bidirectional arrows Core 1 <-> Shared <-> Core 0 -->
+  <line x1="636" y1="300" x2="700" y2="300" stroke="#38BDF8" stroke-width="3" marker-start="url(#arrC)" marker-end="url(#arrC)"/>
+  <line x1="636" y1="480" x2="700" y2="480" stroke="#38BDF8" stroke-width="3" marker-start="url(#arrC)" marker-end="url(#arrC)"/>
+  <line x1="636" y1="585" x2="700" y2="585" stroke="#38BDF8" stroke-width="3" marker-start="url(#arrC)" marker-end="url(#arrC)"/>
+  <line x1="636" y1="690" x2="700" y2="690" stroke="#38BDF8" stroke-width="3" marker-start="url(#arrC)" marker-end="url(#arrC)"/>
+
+  <line x1="1100" y1="300" x2="1164" y2="300" stroke="#C084FC" stroke-width="3" marker-start="url(#arrP)" marker-end="url(#arrP)"/>
+  <line x1="1100" y1="450" x2="1164" y2="450" stroke="#C084FC" stroke-width="3" marker-start="url(#arrP)" marker-end="url(#arrP)"/>
+  <line x1="1100" y1="585" x2="1164" y2="585" stroke="#C084FC" stroke-width="3" marker-start="url(#arrP)" marker-end="url(#arrP)"/>
+  <line x1="1100" y1="690" x2="1164" y2="690" stroke="#C084FC" stroke-width="3" marker-start="url(#arrP)" marker-end="url(#arrP)"/>
+
+  <!-- Footer -->
+  <text x="900" y="874" text-anchor="middle" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="12" fill="#64748B">HealthVest OS v4.0  ·  Flash: 84% (1.10 MB / 1.31 MB)  ·  RAM: 16% (54 KB / 327 KB)  ·  Zero-drop real-time pipeline</text>
+</svg>

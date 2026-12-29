@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="760" viewBox="0 0 1600 760">
+  <defs>
+    <linearGradient id="topF" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0EA5E9"/>
+      <stop offset="50%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#F43F5E"/>
+    </linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94A3B8"/>
+    </marker>
+    <marker id="arG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10B981"/>
+    </marker>
+    <marker id="arR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F43F5E"/>
+    </marker>
+  </defs>
+
+  <rect width="1600" height="760" fill="#080F1D"/>
+  <rect x="0" y="0" width="1600" height="4" fill="url(#topF)"/>
+  <text x="52" y="52" font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif" font-size="30" font-weight="800" fill="#F8FAFC">Chest-Vest Low-Jerk Fall Detection Pipeline</text>
+  <text x="52" y="78" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="14" fill="#94A3B8">Tuned for human chest wearers (cfgVer = 5)  ·  Catches slow slips/slumps without bed lie-down false alarms</text>
+
+  <!-- Start Node -->
+  <rect x="48" y="294" width="196" height="106" rx="14" fill="#0F1C31" stroke="#38BDF8" stroke-width="2"/>
+  <text x="146" y="330" text-anchor="middle" font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif" font-size="16" font-weight="800" fill="#38BDF8">100 Hz IMU Poll</text>
+  <text x="146" y="354" text-anchor="middle" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#E2E8F0">MPU-6050 (±8g)</text>
+  <text x="146" y="376" text-anchor="middle" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="10.5" fill="#94A3B8">Active if IDLE &amp; !cd</text>
+
+  <!-- Branch arrows to 4 paths -->
+  <path d="M 244 347 L 284 347 L 284 171 L 314 171" fill="none" stroke="#94A3B8" stroke-width="2.4" marker-end="url(#ar)"/>
+  <path d="M 244 347 L 284 347 L 284 293 L 314 293" fill="none" stroke="#94A3B8" stroke-width="2.4" marker-end="url(#ar)"/>
+  <path d="M 244 347 L 284 347 L 284 422 L 314 422" fill="none" stroke="#10B981" stroke-width="2.4" marker-end="url(#arG)"/>
+  <path d="M 244 347 L 284 347 L 284 541 L 314 541" fill="none" stroke="#64748B" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+
+  <!-- Path A -->
+  <rect x="318" y="114" width="320" height="114" rx="14" fill="#0E1D33" stroke="#22D3EE" stroke-width="2"/>
+  <rect x="334" y="126" width="84" height="22" rx="11" fill="#083344" stroke="#22D3EE"/>
+  <text x="376" y="141" text-anchor="middle" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11" font-weight="700" fill="#67E8F9">PATH A</text>
+  <text x="430" y="142" font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif" font-size="14.5" font-weight="800" fill="#F8FAFC">Soft FF + Bump</text>
+  <text x="336" y="170" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#E2E8F0">1. Chest unload: |A| &lt; 0.82 g</text>
+  <text x="336" y="191" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#E2E8F0">2. Within 1.5 s window:</text>
+  <text x="350" y="211" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11" fill="#7DD3FC">|A| &gt; 1.38 g  OR  |G| &gt; 80 °/s</text>
+
+  <!-- Path B -->
+  <rect x="318" y="240" width="320" height="106" rx="14" fill="#1C142B" stroke="#C084FC" stroke-width="2"/>
+  <rect x="334" y="252" width="84" height="22" rx="11" fill="#2E1065" stroke="#C084FC"/>
+  <text x="376" y="267" text-anchor="middle" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11" font-weight="700" fill="#E9D5FF">PATH B</text>
+  <text x="430" y="268" font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif" font-size="14.5" font-weight="800" fill="#F8FAFC">Impact / Tumble</text>
+  <text x="336" y="297" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#E2E8F0">Impact: |A| &gt; 1.68 g (imp + 0.30)</text>
+  <text x="336" y="320" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#D8B4FE">OR |G| &gt; 105 °/s &amp; |A| &gt; 1.18 g</text>
+
+  <!-- Path D (Human Slow Chest Fall — ON by default) -->
+  <rect x="318" y="358" width="320" height="128" rx="14" fill="#0B2239" stroke="#10B981" stroke-width="2.2"/>
+  <rect x="334" y="370" width="136" height="22" rx="11" fill="#064E3B" stroke="#10B981"/>
+  <text x="402" y="385" text-anchor="middle" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#6EE7B7">PATH D · HUMAN SLOW</text>
+  <text x="336" y="414" font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif" font-size="14" font-weight="800" fill="#F8FAFC">Slow Slip / Slump / Faint</text>
+  <text x="336" y="435" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11" fill="#A7F3D0">Upright (≤30°) → &gt;40° in ≤2.8 s</text>
+  <text x="336" y="454" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="10.5" fill="#E2E8F0">LURCH: |G|≥55°/s &amp; ΔA≥0.28g</text>
+  <text x="336" y="472" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="10.5" fill="#E2E8F0">BRACE ≥1.20g | UNLOAD ≤0.88g</text>
+
+  <!-- Path C (OFF default) -->
+  <rect x="318" y="498" width="320" height="86" rx="14" fill="#141821" stroke="#64748B" stroke-width="1.6" stroke-dasharray="7 5"/>
+  <rect x="334" y="510" width="142" height="20" rx="10" fill="#1E293B" stroke="#64748B"/>
+  <text x="405" y="524" text-anchor="middle" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="10" font-weight="700" fill="#94A3B8">PATH C · OFF BY DEF.</text>
+  <text x="336" y="549" font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif" font-size="13.5" font-weight="800" fill="#CBD5E1">Tilt-Only (no motion check)</text>
+  <text x="336" y="569" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="10.5" fill="#64748B">tilt &gt; 40° held 2.5 s (optional)</text>
+
+  <!-- Merge to Posture Wait -->
+  <path d="M 638 171 L 680 171 L 680 347 L 710 347" fill="none" stroke="#94A3B8" stroke-width="2.4" marker-end="url(#ar)"/>
+  <path d="M 638 293 L 680 293 L 680 347 L 710 347" fill="none" stroke="#94A3B8" stroke-width="2.4" marker-end="url(#ar)"/>
+  <path d="M 638 422 L 680 422 L 680 347 L 710 347" fill="none" stroke="#10B981" stroke-width="2.4" marker-end="url(#arG)"/>
+
+  <rect x="714" y="294" width="166" height="106" rx="14" fill="#1D1A0B" stroke="#F59E0B" stroke-width="2"/>
+  <text x="797" y="330" text-anchor="middle" font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif" font-size="15.5" font-weight="800" fill="#FDE68A">Settle Wait</text>
+  <text x="797" y="355" text-anchor="middle" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="12.5" font-weight="700" fill="#F8FAFC">0.85–0.90 s</text>
+  <text x="797" y="378" text-anchor="middle" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="10.5" fill="#94A3B8">WAIT_POSTURE</text>
+
+  <path d="M 880 347 L 916 347" fill="none" stroke="#94A3B8" stroke-width="2.4" marker-end="url(#ar)"/>
+
+  <!-- Decision Diamond: tilt > 40° -->
+  <polygon points="1008,266 1100,347 1008,428 916,347" fill="#141C30" stroke="#F59E0B" stroke-width="2.4"/>
+  <text x="1008" y="342" text-anchor="middle" font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif" font-size="15" font-weight="800" fill="#F8FAFC">tilt &gt; 40°?</text>
+  <text x="1008" y="364" text-anchor="middle" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="10.5" fill="#FBBF24">(configurable)</text>
+
+  <!-- NO -> Upright Ignored -->
+  <path d="M 1008 428 L 1008 486" fill="none" stroke="#10B981" stroke-width="2.6" marker-end="url(#arG)"/>
+  <text x="1024" y="460" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11.5" font-weight="700" fill="#34D399">NO</text>
+  <rect x="920" y="490" width="176" height="66" rx="12" fill="#092920" stroke="#10B981" stroke-width="1.8"/>
+  <text x="1008" y="519" text-anchor="middle" font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif" font-size="14" font-weight="800" fill="#34D399">Ignored (Upright)</text>
+  <text x="1008" y="540" text-anchor="middle" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="10.5" fill="#A7F3D0">Back to FALL_IDLE</text>
+
+  <!-- YES -> 3s Alarm -->
+  <path d="M 1100 347 L 1144 347" fill="none" stroke="#F43F5E" stroke-width="2.8" marker-end="url(#arR)"/>
+  <text x="1120" y="334" text-anchor="middle" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11.5" font-weight="700" fill="#FB7185">YES</text>
+
+  <rect x="1148" y="280" width="188" height="134" rx="14" fill="#2B0E17" stroke="#F43F5E" stroke-width="2.4"/>
+  <text x="1242" y="314" text-anchor="middle" font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif" font-size="16" font-weight="800" fill="#FDA4AF">3 s Fall Alert</text>
+  <text x="1242" y="338" text-anchor="middle" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#FECDD3">Flashing Red TFT</text>
+  <text x="1242" y="358" text-anchor="middle" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#FECDD3">LEDC Buzzer Alarm</text>
+  <text x="1242" y="382" text-anchor="middle" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="10.5" fill="#FB7185">Press D13 to cancel</text>
+  <text x="1242" y="400" text-anchor="middle" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="10" fill="#94A3B8">(default fallAlertSec=3)</text>
+
+  <!-- Cancel Branch (Up) -->
+  <path d="M 1242 280 L 1242 222" fill="none" stroke="#10B981" stroke-width="2.6" marker-end="url(#arG)"/>
+  <text x="1256" y="254" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11" font-weight="700" fill="#34D399">D13 / WEB CANCEL</text>
+  <rect x="1148" y="128" width="398" height="90" rx="14" fill="#092920" stroke="#10B981" stroke-width="2"/>
+  <text x="1347" y="158" text-anchor="middle" font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif" font-size="16" font-weight="800" fill="#34D399">Alert Cancelled — Zero Stray Call</text>
+  <text x="1347" y="182" text-anchor="middle" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11" fill="#A7F3D0">Clears reqDialSos &amp; reqSmsSos · 500 ms bounce lock</text>
+  <text x="1347" y="202" text-anchor="middle" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11" fill="#6EE7B7">15 s cooldown (fallCooldownSec) · CALL = 0</text>
+
+  <!-- Timeout -> Auto Call (Down) -->
+  <path d="M 1242 414 L 1242 486" fill="none" stroke="#F43F5E" stroke-width="2.8" marker-end="url(#arR)"/>
+  <text x="1256" y="454" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11" font-weight="700" fill="#FB7185">TIMEOUT (!btnDown)</text>
+  <rect x="1148" y="490" width="398" height="96" rx="14" fill="#3B0D18" stroke="#F43F5E" stroke-width="2.2"/>
+  <text x="1347" y="522" text-anchor="middle" font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif" font-size="16" font-weight="800" fill="#FDA4AF">SIM800L Auto-Call SOS</text>
+  <text x="1347" y="546" text-anchor="middle" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#FECDD3">Direct AT+CPIN? check (3 retries) → ATD&lt;SOS&gt;;</text>
+  <text x="1347" y="568" text-anchor="middle" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11" fill="#FDA4AF">Optional auto-SMS · Aborted if cancel fires on Core 0</text>
+
+  <!-- Bottom Helper Strip -->
+  <rect x="48" y="618" width="1498" height="92" rx="14" fill="#0F1A2E" stroke="#243B5E" stroke-width="1.6"/>
+  <g transform="translate(80, 646)">
+    <rect width="232" height="36" rx="18" fill="#1E1B4B" stroke="#818CF8" stroke-width="1.3"/>
+    <text x="116" y="23" text-anchor="middle" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="12.5" font-weight="700" fill="#C7D2FE">2× Tap D13 = Gyro Reset</text>
+  </g>
+  <text x="336" y="659" font-family="Segoe UI, Inter, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif" font-size="14" font-weight="700" fill="#F8FAFC">Instant Upright Calibration</text>
+  <text x="336" y="681" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#94A3B8">Double-tap D13 while wearer stands upright to save ref=(X,Y,Z) to NVS and snap tilt → 0° immediately.</text>
+
+  <g transform="translate(1152, 642)">
+    <rect width="368" height="44" rx="10" fill="#0B1526" stroke="#334155"/>
+    <text x="184" y="19" text-anchor="middle" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11" font-weight="700" fill="#38BDF8">SAFE FOR CHEST VESTS</text>
+    <text x="184" y="36" text-anchor="middle" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="10.5" fill="#94A3B8">Walking &amp; sitting stay &lt; 30° · Test: key 'f'</text>
+  </g>
+
+  <text x="800" y="738" text-anchor="middle" font-family="Consolas, 'Cascadia Mono', 'JetBrains Mono', ui-monospace, monospace" font-size="11.5" fill="#64748B">All thresholds live-tunable via offline Web Dashboard (http://192.168.4.1) and persisted to ESP32 NVS</text>
+</svg>
