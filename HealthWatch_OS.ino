@@ -1,3 +1,11 @@
+// HealthVest firmware - start with setup() and loop() near the end of this file.
+// Core 1 reads sensors, checks alerts and updates the screen and buzzer.
+// Core 0 runs commsTask() for the dashboard, modem and Telegram.
+// The cores share readings through publishSnapshot() and request work with req... flags.
+//
+// To follow a fall from sensor to phone call, search for these functions in order:
+// pollMPU() -> runFallDetector() -> triggerFallAlert() -> loop() countdown
+// -> startSosDial() -> commsTask() -> gsmExecDial().
 #include <SPI.h>
 #include <Wire.h>
 #include <WiFi.h>
@@ -165,6 +173,8 @@ static uint32_t lastFixMs = 0, lastGpsSaveMs = 0;
 static char     lastFixUtcStr[12] = "";
 static volatile bool reqSaveGps = false;
 
+// Start with defaults so a new device or a missing preference still has a value.
+// Saved settings override the defaults, including the fall thresholds and SOS number.
 static void loadConfig() {
   loadDefaultConfig(cfg);
   if (!prefs.begin("hvest", true)) return;
@@ -645,6 +655,7 @@ static void buzzQueuePush(uint16_t freq, uint16_t durMs, uint16_t gapMs = 0) {
   buzzQ[buzzTail] = { freq, durMs, gapMs };
   buzzTail = next;
 }
+// Advance one tone or gap when its timer expires so the loop can keep sampling sensors.
 static void buzzTick() {
   uint32_t now = millis();
   if (buzzToneOffMs != 0 && (int32_t)(now - buzzToneOffMs) >= 0) {
@@ -748,12 +759,15 @@ static uint8_t owCrc8(const uint8_t *d, uint8_t n) {
   }
   return crc;
 }
+// Start the temperature measurement now. The loop reads it after 760 ms.
 static void dsStartConv() {
   if (!owReset()) { if (++dsFailStreak >= 3) dsOk = false; return; }
   owWriteByte(0xCC); owWriteByte(0x44);
   if (dsParasite) owStrongHigh();
   dsConverting = true; dsConvStart = millis();
 }
+// Check the sensor's checksum before decoding the signed value in units of 1/16 C.
+// A rejected sample leaves the previous temperature unchanged.
 static bool dsReadTemp() {
   if (dsParasite) { owRel(); delayMicroseconds(10); }
   if (!owReset()) { if (++dsFailStreak >= 3) dsOk = false; return false; }
@@ -837,6 +851,7 @@ static void initDS18B20(bool verbose = true) {
 }
 
 // ===================== I2C + AUTO RECOVERY =====================
+// Try to free the shared I2C bus before retrying the pulse or motion sensor.
 static void i2cBusRecover() {
   Wire.end();
   pinMode(PIN_I2C_SDA, INPUT_PULLUP);
@@ -901,6 +916,8 @@ static float median3f(float a, float b, float c) {
   if (a > b) { float t = a; a = b; b = t; }
   return b;
 }
+// One red/infrared sample pair feeds three outputs: the pulse trace, heart rate
+// from the time between peaks, and an SpO2 estimate from both light channels.
 static void processMax(uint32_t red, uint32_t ir) {
   if (ir < FINGER_THRESH) {
     if (fingerOn) { fingerOn = false; resetSpo2(); }
@@ -970,6 +987,7 @@ static void processMax(uint32_t red, uint32_t ir) {
       acSqRed = acSqIR = 0; spo2Win = 0;
       double pi = (dcIR > 1000.0) ? (rmsI / dcIR) : 0.0;
       if (dcRed > 1000.0 && rmsI > 20.0 && pi > 0.0005 && pi < 0.05) {
+        // Divide each channel's pulse strength by its baseline, then compare red to infrared.
         double R = (rmsR / dcRed) / pi;
         if (R >= 0.35 && R <= 1.85) {
           float sp = (float)constrain(-45.060 * R * R + 30.354 * R + 94.845, 70.0, 100.0);
@@ -1078,6 +1096,7 @@ static void processMax(uint32_t red, uint32_t ir) {
               while (j >= 0 && tmp[j] > key) { tmp[j + 1] = tmp[j]; j--; }
               tmp[j + 1] = key;
             }
+            // With four or more readings, drop the lowest and highest BPM before smoothing.
             if (bpmCnt >= 4) {
               float s = 0; for (int i = 1; i < bpmCnt - 1; i++) s += tmp[i]; // trimmed mean
               bpmVal = 0.35f * bpmVal + 0.65f * (s / (float)(bpmCnt - 2)); // smooth responsive lock
@@ -1124,6 +1143,7 @@ static void processMax(uint32_t red, uint32_t ir) {
   }
   prevRaw2 = prevRaw1; prevRaw1 = cur; prevAc = cur;
 }
+// Read queued samples from the sensor so each pair reaches processMax() in order.
 static void pollMAX() {
   if (!maxOk) return;
   uint8_t wr = 0, rd = 0;
@@ -1165,6 +1185,8 @@ static bool initMPU() {
   return false;
 }
 
+// Start the local alarm and countdown. Telegram can be queued immediately,
+// while the voice call waits for the countdown in loop().
 static void triggerFallAlert(const char *reason) {
   if (callState != CALL_IDLE) {
     Serial.printf("[FALL] Suppressed (%s), busy callState=%d\n", reason, (int)callState);
@@ -1190,7 +1212,7 @@ static void triggerFallAlert(const char *reason) {
 
 static void cancelFallAlert(const char *who) {
   uint32_t now = millis();
-  // Always abort any queued fall auto-dial even if countdown just crossed 3.0s
+  // Clear pending dial and SMS requests even if the countdown has just expired.
   reqDialSos = false;
   reqSmsSos = false;
   fallPhase = FALL_IDLE;
@@ -1237,6 +1259,8 @@ static void cancelFallAlert(const char *who) {
   }
 }
 
+// Store the current acceleration direction as zero tilt. Calibrate while still
+// and upright because the detector measures future angles relative to this pose.
 static void calibrateChestUpright() {
   if (!mpuOk || aMag < 0.5f) { showToast("IMU NOT READY", C_RED); return; }
   portENTER_CRITICAL(&stateMux);
@@ -1260,6 +1284,7 @@ static void calibrateChestUpright() {
   addEvent(0, "Chest upright ref saved");
 }
 
+// This reset also treats the current rotation as sensor bias, so hold still.
 static void instantGyroReset(const char *src) {
   if (!mpuOk) { showToast("IMU OFFLINE", C_RED); buzzError(); return; }
   // Capture fresh gyro bias offset + upright gravity vector instantly
@@ -1299,6 +1324,9 @@ static void zeroMPU() {
   instantGyroReset("Action");
 }
 
+// Fall detection has two routes. Sustained tilt can trigger an alert directly.
+// Motion first creates a candidate, then the detector waits to check posture.
+// Each call advances the timers without pausing sensor sampling.
 static void runFallDetector(uint32_t now) {
   if (!fhReady) resetFallHistory(tiltDeg);
   // Fold latest 100 Hz sample into current 100 ms rolling bin
@@ -1316,13 +1344,12 @@ static void runFallDetector(uint32_t now) {
 
   float th = (float)cfg.tiltThreshDeg;
   // Track upright stance:
-  // 1. Keep lastUprightMs fresh even if slightly hunched (<= th - 8 deg, i.e. 32 deg)
+  // Refresh the last upright time and arm tilt detection using the configured angle.
   if (tiltDeg <= max(22.0f, th - 8.0f)) {
     lastUprightMs = now;
     sustTiltArmed = true;
   }
-  // 2. AUTO RE-ARM ON STAND-UP: once wearer stands upright (<= 28 deg) for 600 ms,
-  // clear any remaining cancel cooldown so a second fall right after standing up IS detected!
+  // After 600 ms upright, allow another fall once the button guard has expired.
   if (tiltDeg <= max(20.0f, th - 12.0f)) {
     if (uprightSinceMs == 0) uprightSinceMs = now;
     else if (now - uprightSinceMs >= 600UL) {
@@ -1340,6 +1367,7 @@ static void runFallDetector(uint32_t now) {
     uprightSinceMs = 0;
   }
 
+  // Keep tracking motion above, but do not start a new alarm during a call or cooldown.
   if (!cfg.fallEn || callState != CALL_IDLE) { fallPhase = FALL_IDLE; tiltOverStartMs = 0; fallFromSlow = false; return; }
   if (lastFallCooldownMs != 0 && now - lastFallCooldownMs < (uint32_t)cfg.fallCooldownSec * 1000UL) {
     tiltOverStartMs = 0;
@@ -1354,10 +1382,13 @@ static void runFallDetector(uint32_t now) {
     if (fhGPk[i]  > hGPk)  hGPk  = fhGPk[i];
     if (fhTMin[i] < hTMin) hTMin = fhTMin[i];
   }
+  // dA is the acceleration range in g. dropMs measures time since the last
+  // upright reading, not the duration of free fall.
   float dA = hAMax - hAMin;
   uint32_t dropMs = now - lastUprightMs;
 
-  // Path C (optional, OFF by default): pure sustained tilt without motion requirement
+  // Optional tilt-only route. Start timing above the threshold. A 3-degree
+  // reset margin keeps small fluctuations from repeatedly restarting the timer.
   if (cfg.sustTiltEn && sustTiltArmed) {
     if (tiltDeg > th) {
       if (tiltOverStartMs == 0) {
@@ -1382,7 +1413,8 @@ static void runFallDetector(uint32_t now) {
     tiltOverStartMs = 0;
   }
 
-  // Paths A, B (fast/soft impact) & D (human slow chest fall: slip / slump / fainting)
+  // Motion route. A low-g dip needs a second clue. A strong impact or a rapid
+  // tumble with elevated acceleration can go straight to the posture check.
   if (fallPhase == FALL_IDLE) {
     if (aMag < cfg.ffThreshG) {
       fallPhase = FALL_FF_SEEN;
@@ -1407,7 +1439,8 @@ static void runFallDetector(uint32_t now) {
       fallFromSlow = false;
       Serial.printf("[FALL] Gyro tumble: |G|=%.0f deg/s |A|=%.2fg (tilt=%.0f)\n", gyroMag, aMag, tiltDeg);
     } else if (cfg.humanSlowEn && sustTiltArmed && tiltDeg > th) {
-      // Path D: Balanced human slow fall vs normal bending / lying down in bed for sleep!
+      // For a slower collapse, look for a recent upright pose plus a lurch,
+      // a bracing impact or a brief drop in acceleration accompanied by rotation.
       bool wasUpright = (hTMin <= max(20.0f, th - 18.0f));
       bool notSlowRecline = (dropMs <= 2200UL);
       float gTh = cfg.slowGyroDps;
@@ -1426,7 +1459,8 @@ static void runFallDetector(uint32_t now) {
                       cueLurch ? "LURCH" : (cueBrace ? "BRACE" : "UNLOAD"),
                       dA, hAMin, hAMax, hGPk, (unsigned long)dropMs, tiltDeg);
       } else if (!layingBedActive && !fallLatched) {
-        // Very slow / gentle lie-down for sleep -> show LAYING BED, NO alarm!
+        // Without enough motion evidence, show the bed label. This is a posture
+        // estimate only. The independent tilt-only timer can still raise an alert.
         layingBedActive = true;
         addEvent(0, "Laying down / bed (sleep)");
         showToast("LAYING BED", C_BLUE, 1200);
@@ -1438,6 +1472,7 @@ static void runFallDetector(uint32_t now) {
       Serial.printf("[POSTURE] Laying down / bed detected (tilt=%.0f, NO alarm)\n", tiltDeg);
     }
   } else if (fallPhase == FALL_FF_SEEN) {
+    // After a low-g dip, look for impact or rotation. Discard an unconfirmed dip after 1.5 s.
     if (gyroMag > fallPeakGyro) fallPeakGyro = gyroMag;
     if (aMag > cfg.impactThreshG || gyroMag > 120.0f) {
       fallPhase = FALL_WAIT_POSTURE;
@@ -1454,7 +1489,7 @@ static void runFallDetector(uint32_t now) {
     if (dA > fallDeltaA) fallDeltaA = dA;
     uint32_t settleMs = 1300UL; // 1.3s settle rejects quick bends, reach-downs & sudden turns!
     if (now - fallImpactMs >= settleMs) {
-      // Strictly require tilt > threshold (>40 deg) so normal walking/sitting/quick bends never trigger!
+      // Check tilt once after settling. If fallTiltReq is off, motion alone is enough.
       bool overTilt = (tiltDeg > th);
       bool trigger = cfg.fallTiltReq ? overTilt : true;
       Serial.printf("[FALL] Confirm (%s): pk=%.2fg g=%.0f dA=%.2fg tilt=%.0f (>%d:%d) -> %s\n",
@@ -1484,6 +1519,8 @@ static void pollMPU() {
     return;
   }
   mpuFailStreak = 0;
+  // Combine the three axes into one acceleration magnitude in g.
+  // At rest, gravity usually gives about 1 g regardless of mounting direction.
   ax = ((int16_t)((raw[0] << 8) | raw[1])) / 4096.0f;
   ay = ((int16_t)((raw[2] << 8) | raw[3])) / 4096.0f;
   az = ((int16_t)((raw[4] << 8) | raw[5])) / 4096.0f;
@@ -1491,6 +1528,7 @@ static void pollMPU() {
   if (aMag > winPeakG) winPeakG = aMag;
   if (aMag > peakGAll) peakGAll = aMag;
   mpuTemp = ((int16_t)((raw[6] << 8) | raw[7])) / 340.0f + 36.53f;
+  // Convert raw gyro counts to degrees per second and subtract the zero offsets.
   gx = ((int16_t)((raw[8] << 8) | raw[9])) / 65.5f - gxOff;
   gy = ((int16_t)((raw[10] << 8) | raw[11])) / 65.5f - gyOff;
   gz = ((int16_t)((raw[12] << 8) | raw[13])) / 65.5f - gzOff;
@@ -1506,6 +1544,8 @@ static void pollMPU() {
     if (!cfg.refCal) {
       rx = 0.0f; ry = 1.0f; rz = 0.0f;
     }
+    // The normalized dot product gives the cosine of the angle from upright.
+    // Clamp rounding errors before acos, then blend 20% of the new angle into the estimate.
     float dot = constrain((ax * rx + ay * ry + az * rz) / aMag, -1.0f, 1.0f);
     float instTilt = acosf(dot) * 57.29578f;
     if (!tiltInitialized) { tiltDeg = instTilt; tiltInitialized = true; }
@@ -1513,7 +1553,8 @@ static void pollMPU() {
   }
   runFallDetector(millis());
   // Semantic posture state for TFT + Web Dashboard:
-  // 0=UPRIGHT, 1=LEAN, 2=LAYING BED (sleep, no alarm), 3=FALL DETECT (alarm!)
+  // 0 = upright, 1 = leaning, 2 = over the tilt threshold, 3 = possible or latched fall.
+  // Code 3 includes the settling period, so it does not mean a call was placed.
   if (fallLatched || fallPhase == FALL_WAIT_POSTURE || callState == CALL_FALL_ALERT || (callState == CALL_OUTGOING && fallDialActive)) {
     postureCode = 3;
   } else if (tiltDeg > (float)cfg.tiltThreshDeg) {
@@ -1664,6 +1705,7 @@ static void gpsFeedByte(uint8_t b) {
   if (!ubxActive) gps.encode((char)b);
 }
 
+// Require a recent fix for live coordinates. Keep the last known position separately.
 static bool gpsHasFix() {
   if (ubxActive) return ubxFixOk && (millis() - ubxLastFrameMs < 5000);
   return gps.location.isValid() && gps.location.age() < 5000;
@@ -1843,6 +1885,7 @@ static void drawPill(int x, int y, int w, int h, const char *txt, uint16_t bg, u
   tft.setCursor(tx < x + 1 ? x + 1 : tx, y + (h - 8) / 2 + 1);
   tft.print(txt);
 }
+// Compare with the last displayed value to avoid repainting unchanged fields.
 static void drawFieldIfChanged(int x, int y, int w, const String &val, String &cache, uint16_t fg, uint16_t bg) {
   if (val == cache) return;
   cache = val;
@@ -2501,6 +2544,8 @@ static void drawCallOverlay(bool force) {
 }
 
 // ===================== ONE-BUTTON ACTIONS (Core 1) =====================
+// Show outgoing status now and queue the actual modem work for Core 0.
+// If enabled, the SMS waits until the call state returns to idle.
 static void startSosDial(const char *src, bool fromFall = false) {
   portENTER_CRITICAL(&stateMux);
   callerNum = cfg.sos;
@@ -2518,6 +2563,7 @@ static void startSosDial(const char *src, bool fromFall = false) {
   reqDialSos = true;
 }
 
+// A short press handles an alarm or call first. When idle it advances the page.
 static void onShortPress() {
   btnPressCount++;
   if (callState == CALL_FALL_ALERT) { cancelFallAlert("Button"); return; }
@@ -2647,6 +2693,7 @@ static void scanAllSensorsCore1(bool resetTft) {
   pageNeedsFrame = true;
 }
 
+// Copy related readings under the same lock so the dashboard can read one snapshot.
 static void publishSnapshot() {
   uint32_t now = millis();
   portENTER_CRITICAL(&stateMux);
@@ -2700,6 +2747,7 @@ static int parseRangeMax(const String &resp, int fb) {
   int v = resp.substring(d + 1).toInt(); return (v > 0) ? v : fb;
 }
 
+// Handle unsolicited modem messages such as an incoming ring or a disconnected call.
 static void handleGsmUrcLine(const String &raw) {
   String line = raw; line.trim();
   if (!line.length()) return;
@@ -3110,6 +3158,7 @@ static void gsmExecHangup() {
   addEvent(0, ended ? "Call ended" : "Call hangup retry armed");
 }
 
+// Check the SIM and cancellation flags before sending the dial command to the modem.
 static void gsmExecDial() {
   bool wasCancelled = [&]() {
     return reqHangup || reqCancelFall || callState != CALL_OUTGOING ||
@@ -3994,6 +4043,8 @@ static void commsTask(void *pv) {
   Serial.printf("[WIFI] AP '%s' pw='%s' IP=%s TX=%.2f dBm\n",
                 cfg.ssid, cfg.pass, WiFi.softAPIP().toString().c_str(), txQdbm * 0.25f);
 
+  // The browser loads the dashboard at /. GET routes provide readings and charts.
+  // POST routes change settings or request actions such as calibration.
   server.on("/", HTTP_GET, []() { server.send_P(200, "text/html", WEB_UI_HTML); });
   server.on("/api/status",  HTTP_GET,  handleApiStatus);
   server.on("/api/ppg",     HTTP_GET,  handleApiPpg);
@@ -4239,7 +4290,8 @@ void loop() {
   uint32_t now = millis();
   buzzTick();
 
-  // Serial remote control
+  // Serial controls. The 'f' test enters the real alert path and can dial SOS
+  // unless fallTestNoCall is enabled. Use 'x' to cancel the countdown.
   if (Serial.available()) {
     char ch = Serial.read();
     if (ch == 'n') onShortPress();
@@ -4286,7 +4338,7 @@ void loop() {
   pollButton();
   pollMAX(); // continuous real-time FIFO drain
 
-  // 100 Hz MPU-6050 sampling + chest fall detection (zero drop!)
+  // Aim for one motion reading every 10 ms. A busy loop can delay the next sample.
   if (mpuOk && now - lastMpuMs >= 10) {
     lastMpuMs = now;
     pollMPU();
@@ -4332,7 +4384,8 @@ void loop() {
     if (now - lastDsDiagMs >= 9000) lastDsDiagMs = now;
   }
 
-  // 5-second Fall Alert alarm beep & auto-call when countdown expires!
+  // Alternate alarm tones while the wearer has time to cancel. The actual
+  // countdown comes from fallAlertSec, regardless of the text in the dial log.
   if (callState == CALL_FALL_ALERT) {
     if (now - lastRingBeepMs >= 240) {
       lastRingBeepMs = now;
@@ -4343,6 +4396,7 @@ void loop() {
     int32_t fallElapsedMs = (int32_t)(millis() - fallAlertStartMs);
     int32_t fallDurMs = (int32_t)((uint32_t)max(1, cfg.fallAlertSec) * 1000UL);
     // Signed comparison prevents uint32_t underflow when fallAlertStartMs is set AFTER top-of-loop `now`!
+    // Check both the raw button and its processed state so a press at expiry can stop dialing.
     if (!btnDown && !rawBtnDown && !reqCancelFall && fallElapsedMs >= fallDurMs) {
       if (cfg.fallTestNoCall) {
         cancelFallAlert("Test timer end");
@@ -4367,7 +4421,7 @@ void loop() {
     bool rawHr = cfg.vitAlert && maxOk && fingerOn && bpmValid  && (bpmVal < (float)cfg.hrLo || bpmVal > (float)cfg.hrHi);
     bool rawTp = cfg.vitAlert && dsOk  && !isnan(dsTempC)       && (dsTempC > cfg.tHi);
 
-    // Independent timers reset immediately on recovery / finger off -> rejects sudden spikes completely!
+    // Each vital has its own timer. A normal or invalid reading resets that timer.
     if (rawSp) { if (spBadStartMs == 0) spBadStartMs = now; } else spBadStartMs = 0;
     if (rawHr) { if (hrBadStartMs == 0) hrBadStartMs = now; } else hrBadStartMs = 0;
     if (rawTp) { if (tpBadStartMs == 0) tpBadStartMs = now; } else tpBadStartMs = 0;
